@@ -16,9 +16,9 @@
 
 KAIPSO is a self-hosted incident investigation assistant for engineers. Submit a service name, environment, logs, and an optional description. The API returns a structured investigation with evidence linked to the original logs, hypotheses to test, and proposed actions for human review.
 
-The **v0.2.0 Engineering Preview** includes the incident analysis API, deterministic evaluation runner, and local benchmark dashboard. [kaipso.com](https://kaipso.com) is the planned site address.
+The [**v0.2.0 Engineering Preview**](https://github.com/h0lst3n/KAIPSO/releases/tag/v0.2.0) includes the incident analysis API, deterministic evaluation runner, and [public benchmark dashboard](https://kaipso.com/).
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Manifesto](MANIFESTO.md)
 
 ## Quick start
 
@@ -203,7 +203,7 @@ uv run --locked python -m evaluations.runner
 
 ## Evaluation dashboard
 
-The React and TypeScript dashboard displays historical epic and release summaries from a static export. It shows manual scores, HTTP success, latency, and token usage where recorded. It reads reviewed baseline metadata without contacting the incident API. The generated JSON is ignored by Git.
+The [dashboard at kaipso.com](https://kaipso.com/) displays historical epic and release summaries from a static export. It shows manual scores, HTTP success, latency, and token usage where recorded. It reads reviewed baseline metadata without contacting the incident API. The generated JSON is ignored by Git.
 
 With Node.js 24 and pnpm 12.31.0 installed, run from the repository root after Python setup.
 
@@ -238,7 +238,21 @@ For frontend checks, generate the dashboard data first and run `pnpm lint` and `
 
 ## Roadmap
 
-Planned work includes repeated evaluations, broader security fixtures, confidence calibration, and more provider adapters. Future experiments include retrieval from runbooks and past incidents, GitHub integration, MCP tools, and human approval workflows.
+The next milestone, **v0.3.0 Public MVP**, focuses on a self-hosted incident workflow. Engineers will be able to revisit persistent incidents, append evidence, compare investigation runs, record action outcomes, and verify recovery before manual closure. One read-only observability integration is planned.
+
+The [roadmap](ROADMAP.md) explains the milestone's success criteria and longer-term research. The [manifesto](MANIFESTO.md) sets out the engineering principles behind KAIPSO.
+
+## In Memory of Kai
+
+KAIPSO is named after Kai, my beloved dog, loyal companion, and best friend.
+
+He was strong, brave, and protective, but behind that strength was a gentle and incredibly loyal soul.
+
+The project's logo is based on his silhouette.
+
+His name lives on through something I hope will help engineers understand complex systems, investigate failures, and make safer decisions.
+
+Built in his memory. 🐾
 
 ## License
 

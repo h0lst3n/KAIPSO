@@ -1,6 +1,6 @@
 # KAIPSO evaluation fixtures
 
-The [evaluation dashboard](../frontend/README.md) displays reviewed baseline summaries. From the repository root, run `uv run --locked python evaluations/export_dashboard.py --tracked-only` to generate its local data file. The Pages workflow uses this option to select unchanged, Git-tracked epic and release metadata. The export excludes local runs and nested migration comparisons. The [KAIPSO repository](https://github.com/h0lst3n/KAIPSO) retains the original fixtures and reviewed baselines.
+The [public evaluation dashboard](https://kaipso.com/) displays reviewed baseline summaries. The [dashboard guide](../frontend/README.md) explains how to run it locally. From the repository root, run `uv run --locked python evaluations/export_dashboard.py --tracked-only` to generate its local data file. The Pages workflow uses this option to select unchanged, Git-tracked epic and release metadata. The export excludes local runs and nested migration comparisons. The [KAIPSO repository](https://github.com/h0lst3n/KAIPSO) retains the original fixtures and reviewed baselines.
 
 ## Baseline v0.1.1
 

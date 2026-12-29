@@ -1,6 +1,6 @@
 # KAIPSO evaluation dashboard
 
-The local dashboard visualizes reviewed benchmarks from the [KAIPSO repository](https://github.com/h0lst3n/KAIPSO). It reads a static JSON export and needs no API key or running incident service. [kaipso.com](https://kaipso.com) is the planned site address.
+The [public dashboard](https://kaipso.com/) visualizes reviewed benchmarks from the [KAIPSO repository](https://github.com/h0lst3n/KAIPSO). It reads a static JSON export and needs no API key or running incident service. You can also run it locally.
 
 ## Run locally
 
@@ -45,3 +45,7 @@ Vite emits an explicit list of public files alongside generated JavaScript, CSS,
 ## Reading the results
 
 The dashboard displays manual quality scores and available measurements such as HTTP success, mean latency, and token counts. Missing measurements appear as N/A. A score reflects the six-criterion review of five synthetic incidents. The deterministic runner separately records five checks per case. Its outcomes do not contribute to the quality score. See the [evaluation guide](../evaluations/README.md) for the rubric, validation rules, and limitations.
+
+## Frontend backlog
+
+- Centralize KAIPSO brand colors in the [Mantine theme](src/theme.ts). Use the theme's primary color for the [loading indicator](src/features/benchmarks/BenchmarkDashboard.tsx) in place of its hard-coded blue and check contrast in both themes.
