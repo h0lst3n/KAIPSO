@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "KaiOps: Debug API",
+            "name": "KAIPSO: Debug API",
             "type": "debugpy",
             "request": "launch",
             "module": "uvicorn",

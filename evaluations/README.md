@@ -1,4 +1,6 @@
-# KaiOps evaluation fixtures
+# KAIPSO evaluation fixtures
+
+The [evaluation dashboard](../frontend/README.md) displays reviewed baseline summaries. From the repository root, run `uv run --locked python evaluations/export_dashboard.py --tracked-only` to generate its local data file. The Pages workflow uses this option to select unchanged, Git-tracked epic and release metadata. The export excludes local runs and nested migration comparisons. The [KAIPSO repository](https://github.com/h0lst3n/KAIPSO) retains the original fixtures and reviewed baselines.
 
 ## Baseline v0.1.1
 
@@ -120,7 +122,7 @@ The [`none` run](baselines/epics/e04/migration/gpt-6-luna-none/) and [`low` run]
 | Reasoning tokens included in output | Unknown | 0 | 433 |
 | Inference cost | Unknown | Unknown | Unknown |
 
-KaiOps selected `low` as the default after a tied review score, lower observed HTTP latency, fewer output tokens, and full citation coverage. The comparison uses one response per case and configuration, with fixed run order and different temperature handling. It cannot establish statistical significance, isolate the effect of reasoning effort, or verify cost savings. The historical E04 artifacts do not establish the running build SHA, provider, model, or LLM configuration. The recorded checkout SHA identifies the checkout only. Client HTTP latency includes the full request and response.
+KAIPSO selected `low` as the default after a tied review score, lower observed HTTP latency, fewer output tokens, and full citation coverage. The comparison uses one response per case and configuration, with fixed run order and different temperature handling. It cannot establish statistical significance, isolate the effect of reasoning effort, or verify cost savings. The historical E04 artifacts do not establish the running build SHA, provider, model, or LLM configuration. The recorded checkout SHA identifies the checkout only. Client HTTP latency includes the full request and response.
 
 Referential and excerpt integrity establish that identifiers resolve and quotations occur verbatim in the cited logs. Semantic integrity requires reviewing whether the evidence actually supports the observation or inference and whether its role is classified correctly.
 

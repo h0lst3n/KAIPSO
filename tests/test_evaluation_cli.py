@@ -87,7 +87,7 @@ def test_cli_help_exits_without_execution(monkeypatch, capsys, flag):
 
     assert error.value.code == 0
     output = capsys.readouterr().out
-    assert "KaiOps evaluation runner" in output
+    assert "KAIPSO evaluation runner" in output
     for option in ("--url", "--cases-dir", "--runs-dir", "--timeout"):
         assert option in output
     run.assert_not_called()

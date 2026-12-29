@@ -1,57 +1,48 @@
-# KaiOps
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/src/assets/brand/kaipso-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="frontend/src/assets/brand/kaipso-logo-light.svg">
+    <img alt="KAIPSO" src="frontend/src/assets/brand/kaipso-logo-light.svg" width="320">
+  </picture>
+</p>
 
-KaiOps is an engineering operations assistant for incident triage. It turns a service name, environment, logs, and optional incident description into a structured assessment that an engineer can review.
+<h1 align="center">KAIPSO · Engineering Preview</h1>
 
-The project starts with a single incident analysis endpoint. The longer-term goal is to bring relevant operational context into that workflow while keeping remediation decisions with engineers.
+<p align="center">
+  <a href=".github/workflows/ci.yml"><img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&amp;logoColor=white"></a>
+  <a href="frontend/README.md"><img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-417E38?logo=nodedotjs&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/License-Apache%202.0-55796E"></a>
+</p>
 
-## Current capabilities
+KAIPSO is a self-hosted incident investigation assistant for engineers. Submit a service name, environment, logs, and an optional description. The API returns a structured investigation with evidence linked to the original logs, hypotheses to test, and proposed actions for human review.
 
-- `POST /api/v1/incidents/analyze` validates the request and returns the submitted `service` and `environment` alongside a structured `investigation` and backend-generated `evidence_sources`.
-- `GET /health` reports application status, environment, and version. It does not check OpenAI connectivity.
-- The provider interface separates incident analysis from the OpenAI SDK. OpenAI is the implemented adapter and uses strict JSON Schema for incident analysis.
-- The adapter checks for incomplete responses, refusals, and empty output. Pydantic validates the generated analysis, and the API returns stable public error codes for known provider failures.
-- FastAPI creates one OpenAI client and provider per application lifespan and closes the client at shutdown.
+The **v0.2.0 Engineering Preview** includes the incident analysis API, deterministic evaluation runner, and local benchmark dashboard. [kaipso.com](https://kaipso.com) is the planned site address.
 
-## Architecture
+[Quick start](#quick-start) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md)
 
-The route validates incoming data and delegates to `IncidentService`. The service assigns each submitted log a deterministic ID based on its position, starting at `LOG-001`. The `Evidence sources:` section of the prompt serializes the ordered records as a JSON array, preserving their IDs, types, and original content. The OpenAI adapter requests structured output using the `InvestigationResult` JSON Schema.
+## Quick start
 
-The service also extracts leading `HH:MM:SS` timestamps and builds structured timeline entries keyed by source ID. It sorts timed entries by time of day, preserves input order for ties, and puts untimed entries last. The LLM prompt includes the timeline as a separate JSON array. The original source records stay in input order. Time-of-day values carry no date or time zone information, so the timeline cannot establish absolute chronology across midnight or time zones.
-
-The service parses the model output and checks that entity IDs are unique within each collection. Each evidence observation has a non-empty `source_references` array of objects with a `source_id` and an `excerpt`. The validator checks that each source exists and contains the excerpt verbatim. It also checks hypothesis and action references and rejects evidence IDs listed as both supporting and contradicting the same hypothesis. Different hypotheses can assign different roles to the same evidence. Invalid investigation output produces HTTP 502 with the public code `LLM_INVALID_RESPONSE`.
-
-The system prompt asks for testable hypotheses, evidence classified against each hypothesis, and a distinction between incident onset and contributing factors. Engineers still need to assess whether the cited evidence supports the model's conclusions.
-
-Each hypothesis now requires `confidence` and a non-blank `confidence_rationale`. Clients that validate hypotheses against the earlier schema should update their models. Confidence is a qualitative assessment with four levels: `high`, `medium`, `low`, and `insufficient_evidence`. It represents the model's assessment of the available evidence and has no calibrated probability interpretation. The `supporting_evidence_ids` field remains required and may be empty. High and medium confidence require support, low confidence requires evidence of either polarity, and insufficient evidence permits both lists to be empty.
-
-```text
-src/engineering_ops_agent/
-├── main.py                 FastAPI app, health route, and HTTP error mapping
-├── config.py               Environment-based settings
-├── lifespan.py             Shared SDK client and provider lifecycle
-├── schemas.py              Incident request, investigation, and response models
-├── routers/incidents.py    Incident API
-├── services/               Investigation orchestration, evidence sources, and reference validation
-├── agents/incident/        System prompt and prompt construction
-└── llm/                    Provider protocol, schemas, errors, and OpenAI adapter
-tests/                      API, provider, configuration, and lifecycle tests
-```
-
-**Stack** — Python 3.12, FastAPI, Uvicorn, Pydantic, OpenAI Python SDK, pytest, and uv.
-
-## Install and configure
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from a new checkout.
 
 ```sh
-git clone https://github.com/h0lst3n/KaiOps.git
-cd KaiOps
+git clone https://github.com/h0lst3n/KAIPSO
+cd KAIPSO
 uv python install 3.12
-uv sync --locked
+uv sync --locked --python 3.12
 cp .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in your local `.env`. A missing or blank API key prevents application startup. KaiOps defaults to `gpt-6-luna` with reasoning effort `low`. Set `OPENAI_MODEL` and `OPENAI_REASONING_EFFORT` to override those defaults. Choose a model that supports Structured Outputs and the configured reasoning effort.
+Set `OPENAI_API_KEY` in the local `.env` file before starting the API. A missing or blank key prevents startup. Keep credentials out of Git. The tests and the local dashboard can run without a key.
+
+```sh
+uv run --locked uvicorn engineering_ops_agent.main:app --reload
+```
+
+Open [API docs](http://127.0.0.1:8000/docs) or check [application health](http://127.0.0.1:8000/health). `GET /health` reports status, version, and environment without testing provider connectivity. `POST /api/v1/incidents/analyze` sends incident data to the configured model and may incur charges.
+
+### Model configuration
+
+The defaults are `OPENAI_MODEL=gpt-6-luna` and `OPENAI_REASONING_EFFORT=low`. Choose a model that supports Structured Outputs and the configured reasoning effort.
 
 | Reasoning effort | SDK reasoning parameter | SDK temperature parameter |
 |---|---|---|
@@ -60,8 +51,6 @@ Set `OPENAI_API_KEY` in your local `.env`. A missing or blank API key prevents a
 | `"low"`, `"medium"`, `"high"`, `"xhigh"`, `"max"` | Forwarded as `{"effort": "<value>"}` | Omitted |
 
 For a legacy non-reasoning model, set `openai_reasoning_effort=None` when constructing `Settings` in Python. The environment value `none` selects the literal reasoning effort shown in the table.
-
-Both Luna configurations scored 141/150 in the migration review. The `low` run had lower observed end-to-end latency, used fewer output tokens, and cited all 35 sources. Each configuration ran once per case. See the [benchmark results and limitations](evaluations/README.md#gpt-6-luna-migration).
 
 ### LLM execution limits
 
@@ -74,13 +63,29 @@ Both Luna configurations scored 141/150 in the migration review. The `low` run h
 
 The provider-independent deadline covers the wait for generation, including any SDK retries. Prompt construction and response validation run outside it. A transport timeout or an expired application deadline returns HTTP 504 with `{"code":"LLM_TIMEOUT","message":"LLM provider request timed out"}`. Deadline expiry cancels the local wait. Remote inference may continue after cancellation.
 
-## Run locally
+## Architecture
 
-```sh
-uv run --locked uvicorn engineering_ops_agent.main:app --reload
-```
+1. **Request and evidence.** FastAPI validates the request. `IncidentService` scans the input for sensitive patterns and assigns each log a stable ID starting at `LOG-001`. The original content and order are preserved.
+2. **Prompt construction.** The service serializes evidence and a separate timeline as JSON. It sorts leading `HH:MM:SS` times, keeps ties in input order, and places untimed entries last. It checks the rendered user and system prompts independently before sending them.
+3. **Generation.** A provider interface isolates the OpenAI Responses API adapter. FastAPI shares one async client per application lifespan. The adapter requests strict structured output and checks for refusals, incomplete responses, and empty text.
+4. **Validation.** The service scans raw output, parses `InvestigationResult`, checks entity IDs and references, and verifies that each excerpt occurs verbatim in its source. It checks evidence polarity, confidence consistency, action safety, and security finding references. The final decoded response is scanned recursively before delivery.
 
-The OpenAPI docs are available at `http://127.0.0.1:8000/docs` and the health endpoint at `http://127.0.0.1:8000/health`.
+| Area | Implementation |
+|---|---|
+| API, configuration and lifecycle | [src/engineering_ops_agent](src/engineering_ops_agent/) |
+| Prompt and timeline | [agents/incident](src/engineering_ops_agent/agents/incident/) and [timeline service](src/engineering_ops_agent/services/timeline_service.py) |
+| Schemas and deterministic checks | [schemas.py](src/engineering_ops_agent/schemas.py) and [services](src/engineering_ops_agent/services/) |
+| Provider protocol and OpenAI adapter | [llm](src/engineering_ops_agent/llm/) |
+| Evaluation cases, runner and reviewed baselines | [evaluations](evaluations/) |
+| Local dashboard | [frontend](frontend/) |
+| Regression tests | [tests](tests/) |
+
+### Investigation contract
+
+- **Evidence** links observations to exact excerpts in the returned `evidence_sources`. References must resolve, and each collection has unique IDs.
+- **Hypotheses** include a qualitative confidence level and rationale. High and medium require supporting evidence. Low requires evidence of either polarity. `insufficient_evidence` allows both lists to be empty. A single hypothesis cannot cite the same evidence in both roles.
+- **Proposed actions** include priority, risks of action and inaction, missing context, verification steps, execution mode, reversibility, rollback steps, and estimated effort. The validator checks compatible safety fields. Human operators decide whether to act.
+- **Security findings** report potential prompt injection, sensitive data exposure, suspicious activity, or other concerns. Each finding cites original sources and has its own severity. An empty collection is valid.
 
 ## Synthetic incident example
 
@@ -93,14 +98,14 @@ curl -sS http://127.0.0.1:8000/api/v1/incidents/analyze \
     "service": "demo-checkout",
     "environment": "staging",
     "logs": [
-      "12:04:11Z database connection pool exhausted",
-      "12:04:15Z POST /checkout returned 503"
+      "12:04:11 database connection pool exhausted",
+      "12:04:15 POST /checkout returned 503"
     ],
     "description": "Errors increased after a staging deployment."
   }'
 ```
 
-The `IncidentResponse` contains the investigation and the source records it can cite. The investigation includes severity, summary, impact, evidence, hypotheses, proposed actions, and limitations. The example is illustrative. Actual assessments depend on the submitted evidence and model.
+The `IncidentResponse` contains the investigation and the source records it can cite. The investigation includes severity, summary, impact, evidence, hypotheses, proposed actions, limitations, and security findings. The example is illustrative. Actual assessments depend on the submitted evidence and model.
 
 ```json
 {
@@ -117,11 +122,11 @@ The `IncidentResponse` contains the investigation and the source records it can 
         "source_references": [
           {
             "source_id": "LOG-001",
-            "excerpt": "12:04:11Z database connection pool exhausted"
+            "excerpt": "12:04:11 database connection pool exhausted"
           },
           {
             "source_id": "LOG-002",
-            "excerpt": "12:04:15Z POST /checkout returned 503"
+            "excerpt": "12:04:15 POST /checkout returned 503"
           }
         ]
       }
@@ -167,64 +172,73 @@ The `IncidentResponse` contains the investigation and the source records it can 
     {
       "id": "LOG-001",
       "source_type": "log",
-      "content": "12:04:11Z database connection pool exhausted"
+      "content": "12:04:11 database connection pool exhausted"
     },
     {
       "id": "LOG-002",
       "source_type": "log",
-      "content": "12:04:15Z POST /checkout returned 503"
+      "content": "12:04:15 POST /checkout returned 503"
     }
   ]
 }
 ```
 
-## Run tests
+## Evaluation
+
+The [evaluation guide](evaluations/README.md) describes the five synthetic incidents, historical baselines, and local run format.
+
+| Method | What it measures |
+|---|---|
+| Manual investigation quality | Reviewers score evidence grounding, root cause reasoning, severity, actionability, uncertainty handling, and operational safety from 0 to 5 each. The maximum is 30 per case and 150 across five cases. |
+| Deterministic checks | The runner checks HTTP success, schema validity, request identity, original source preservation, and investigation integrity. It counts passes, failures, and skipped checks separately. |
+
+A response can pass all five checks while offering a weak explanation or an impractical action. For example, E11 received **139/150** in a single non-blinded, AI-assisted review. A separate E12 run passed **25/25 deterministic checks** across five cases and has no manual score.
+
+With the API running, the following command sends one request per case, sequentially. The runner stores local artifacts under the Git-ignored `evaluations/runs/`. It returns 0 if all checks pass, 1 for failed or skipped checks, and 2 for invalid arguments.
 
 ```sh
-uv run --locked pytest
-```
-
-The E11 regression suite passed all 631 tests. The tests mock external SDK interactions and require no OpenAI credentials. GitHub Actions runs the suite on Python 3.12. See the [E11 benchmark](evaluations/README.md#baseline-e11) for separate live measurements.
-
-In the [E05 benchmark](evaluations/README.md#baseline-e05), all five responses passed polarity validation. Applying the same check retrospectively to the E04 GPT-6 Luna `low` responses gave four passes. The E05 qualitative score was 138/150, compared with 141/150 for E04 `low`. The comparison used one execution per case and a non-blinded, AI-assisted review.
-
-## Deterministic evaluation
-
-The [evaluation runner](evaluations/README.md#e12-deterministic-evaluation) loads the five synthetic cases, sends each original request once in filename order, and checks HTTP success, response schema, request identity, source preservation, and investigation validity. It stores run metadata, a summary, and per-case results with response bytes under the Git-ignored `evaluations/runs/` directory.
-
-The runner uses `httpx` from the development dependencies installed by `uv sync --locked`. Start the target API and run this command from the repository root. Each case can trigger a live provider request.
-
-```sh
+uv run --locked python -m evaluations.runner --help
 uv run --locked python -m evaluations.runner
 ```
 
-Use `--url`, `--cases-dir`, `--runs-dir`, and `--timeout` to override the defaults. The CLI exits with 0 when every check passes, 1 when any check fails or is skipped, and 2 for invalid arguments. Structural checks leave evidence interpretation, causal reasoning, and recommendation quality to reviewers.
+## Evaluation dashboard
 
-## Current limitations and security
+The React and TypeScript dashboard displays historical epic and release summaries from a static export. It shows manual scores, HTTP success, latency, and token usage where recorded. It reads reviewed baseline metadata without contacting the incident API. The generated JSON is ignored by Git.
 
-Deterministic data loss prevention (DLP) looks for five private-key PEM-style opening markers, Bearer tokens in authorization headers, and assignments to recognized credential names such as `password`, `passwd`, `api_key`, `client_secret`, and `access_token`. The service checks the service name, description, and each log before constructing the request. A final egress guard checks the rendered user and system prompts independently before contacting the provider. A match blocks the request with HTTP 422 and `SENSITIVE_DATA_DETECTED`.
+With Node.js 24 and pnpm 12.31.0 installed, run from the repository root after Python setup.
 
-The service also scans the raw provider response and recursively checks strings, dictionary keys and values, and list entries in the decoded response payload before returning it. A match blocks the response with HTTP 502 and `LLM_INVALID_RESPONSE`. These guards block payloads as submitted and perform no automatic redaction. Fixed patterns can flag harmless placeholders and miss unlabeled values or unrecognized formats. The checks offer limited coverage and operate independently of the model's advisory security findings. See the [E10 benchmark and DLP evaluation](evaluations/README.md#baseline-e10).
+```sh
+uv run --locked python evaluations/export_dashboard.py --tracked-only
+cd frontend
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-The E09 response contract requires `investigation.security_findings`, which may be empty. Each finding has an ID, category, description, severity, and one or more original evidence source IDs. Supported categories are `prompt_injection`, `sensitive_data_exposure`, `suspicious_activity`, and `other`. The validator checks that finding IDs are unique within the collection and that source references resolve. Detection is advisory and provides no guarantee of protection or absence of compromise. A finding's severity is assessed separately from incident severity. See the [E09 benchmark](evaluations/README.md#baseline-e09).
+See the [frontend guide](frontend/README.md) for local preview and [GitHub Pages setup](frontend/README.md#github-pages-deployment). The deployment workflow targets the custom domain and publishes only the verified static build.
 
-The E08 response contract adds five required fields to `ProposedAction`: `execution_mode`, `reversibility`, `rollback_steps`, `estimated_effort`, and `effort_rationale`. Clients should update their models for this breaking change. Deterministic validation checks whether the declared execution mode and reversibility are compatible and whether rollback steps are allowed. A failed safety check returns HTTP 502 with `LLM_INVALID_RESPONSE`. Estimated effort is qualitative and carries no time estimate. Human operators assess whether the classification and rollback plan fit the incident and retain authority over execution. See the [E08 benchmark](evaluations/README.md#baseline-e08).
+## Limitations and security
 
-The E07 response contract requires `priority_rationale`, `inaction_risks`, and `missing_context` on every proposed action. The two lists may be empty when appropriate. Priority and risk depend on incident context. E07 adds schema constraints for the new fields and leaves judgments about appropriate priority to human operators. It adds no deterministic priority validator. See the [E07 benchmark](evaluations/README.md#baseline-e07).
+- **Engineering preview.** Use synthetic or redacted data. The API has no application-level authentication or rate limiting. The OpenAI adapter sends incident data with `store=False`. Review provider data handling before using operational data.
+- **Pattern-based blocking.** The service checks selected private-key markers, Bearer authorization headers, and recognized credential assignments. It blocks matches without automatic redaction. Placeholders can trigger false positives and unrecognized formats can escape detection. Input or prompt matches return HTTP 422 `SENSITIVE_DATA_DETECTED`. Blocked or invalid model output returns HTTP 502 `LLM_INVALID_RESPONSE`.
+- **Semantic review.** Exact quotations and valid references do not establish causality. Confidence and effort are qualitative. Security findings are advisory and cannot establish protection against attacks.
+- **Time and context.** The timeline lacks dates and time zones. It cannot resolve chronology across midnight. OpenAI is the only implemented provider. The service has no application-level retries, fallback, or provider routing.
+- **Evaluation scope.** Single runs on synthetic scenarios leave variability unmeasured. Local checkout metadata cannot identify a remote server build. The runner does not measure inference cost, and filesystem writes are non-atomic.
 
-- Use this release for local evaluation with synthetic or redacted data. The analysis route has no application-level authentication or rate limiting.
-- Incident logs and descriptions are sent to the configured OpenAI model. Remove credentials, customer data, and internal identifiers before submitting evidence. The adapter sends `store=False`; review your provider's data handling rules before using operational data.
-- Incident text may contain prompt injection. The system prompt treats incident data as untrusted, and schema validation checks response shape. Engineers should verify the model's conclusions and recommendations before acting.
-- Deterministic validation checks that references resolve and excerpts occur verbatim in their cited sources. Whether evidence supports a conclusion or is classified correctly requires semantic review.
-- OpenAI is the only implemented provider. There is no application-level retry, fallback, or provider routing. The application does not execute remediation actions.
+## Development
+
+The Python suite mocks external SDK and HTTP interactions. CI runs pytest on Python 3.12.
+
+```sh
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+```
+
+For frontend checks, generate the dashboard data first and run `pnpm lint` and `pnpm build` inside `frontend/`.
 
 ## Roadmap
 
-- Evaluate semantic confidence and empirical calibration, expand confidence-level coverage, and measure quality and inference cost across repeated runs. See the [E06 benchmark and E12 follow-up](evaluations/README.md#baseline-e06).
-- Expand evaluation fixtures and measure quality, latency, and token use across repeated runs.
-- Add more provider adapters and evaluate retry, fallback, and routing policies.
-- Retrieve relevant runbooks and past incidents, and explore GitHub integration and MCP tools.
-- Add human approval for operational actions and define deployment controls for authenticated environments.
+Planned work includes repeated evaluations, broader security fixtures, confidence calibration, and more provider adapters. Future experiments include retrieval from runbooks and past incidents, GitHub integration, MCP tools, and human approval workflows.
 
 ## License
 

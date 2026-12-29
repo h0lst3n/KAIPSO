@@ -1,7 +1,7 @@
 [project]
 name = "engineering-ops-agent"
-version = "0.1.1"
-description = "KaiOps provides structured incident triage from service logs and descriptions."
+version = "0.2.0"
+description = "KAIPSO provides structured incident triage from service logs and descriptions."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -1,16 +1,27 @@
 # Changelog
 
-## Unreleased
+## v0.2.0 — 2026-12-29
 
+The KAIPSO Engineering Preview introduces structured incident investigations, deterministic validation, and a benchmark dashboard. Clients upgrading from v0.1.1 must update their response parsing for the breaking changes below. The API, Python package, and frontend now report version 0.2.0.
+
+### Dashboard and evaluation
+
+- Prepared the dashboard for GitHub Pages at `kaipso.com` with a locked build, tracked baseline export, publication checks, and search and social metadata. Corrected the release category in the frontend types. See the [deployment guide](frontend/README.md#github-pages-deployment).
+- Updated the public product name to KAIPSO, including the API documentation title and evaluation CLI. The [repository](https://github.com/h0lst3n/KAIPSO) includes theme-aware logos and setup instructions for the Engineering Preview.
+- Added a local evaluation dashboard and a static export of reviewed epic and release summaries. The [dashboard guide](frontend/README.md) explains how to generate the data, run the frontend, and interpret the measurements.
 - Added the E12 evaluation runner and CLI for sequential HTTP execution, five deterministic checks, and local run artifacts. The [evaluation guide](evaluations/README.md#e12-deterministic-evaluation) documents both observed runs and the distinction between deterministic checks and manual quality scores.
 - Added runner orchestration and CLI regression coverage and declared `httpx` as a development dependency alongside `httpx2`.
 
+### Execution limits and data protection
+
 - Added a configurable output budget (`LLM_MAX_OUTPUT_TOKENS`, default 4096), OpenAI SDK transport timeout (`OPENAI_TIMEOUT_SECONDS`, default 60), and retry limit (`OPENAI_MAX_RETRIES`, default 0).
 - Added a provider-independent asynchronous deadline (`LLM_DEADLINE_SECONDS`, default 90) around generation. Deadline expiry cancels the local operation, and remote inference may continue. Both SDK timeouts and deadline expiry use the existing HTTP 504 `LLM_TIMEOUT` contract.
-- All 631 regression tests passed. The [E11 benchmark](evaluations/README.md#baseline-e11) recorded 139/150 with no timeouts across five cases.
+- The [E11 benchmark](evaluations/README.md#baseline-e11) recorded 139/150 with no timeouts across five cases.
 
 - Added deterministic DLP checks for private-key markers, Bearer headers, and recognized credential assignments. The service checks incident input and final user and system prompts before calling the provider, then checks raw output and the decoded response payload. Matches block input with HTTP 422 or output with HTTP 502 without returning matched values.
 - Recorded E10 at 133/150 versus 134/150 for E09. All 11 separate DLP scenarios passed over local HTTP with a mocked provider. See the [E10 evaluation](evaluations/README.md#baseline-e10) for scope and limitations.
+
+### Investigation contract and reasoning
 
 - **Breaking API change.** Investigation results now require a `security_findings` collection. Findings report potential prompt injection, sensitive data exposure, suspicious activity, or other security concerns. Deterministic validation checks finding ID uniqueness and original evidence source references.
 - Recorded E09 at 134/150 versus 136/150 for E08. The [E09 benchmark](evaluations/README.md#baseline-e09) documents the B05 detection and the limits of this evaluation.

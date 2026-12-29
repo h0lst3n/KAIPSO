@@ -10,7 +10,7 @@ from evaluations.runner.runner import run_evaluation
 
 
 def parse_args() -> Namespace:
-    parser = ArgumentParser(description="KaiOps evaluation runner")
+    parser = ArgumentParser(description="KAIPSO evaluation runner")
 
     parser.add_argument(
         "--url",
