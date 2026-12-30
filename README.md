@@ -18,6 +18,8 @@ KAIPSO is a self-hosted incident investigation assistant for engineers. Submit a
 
 The [**v0.2.0 Engineering Preview**](https://github.com/h0lst3n/KAIPSO/releases/tag/v0.2.0) includes the incident analysis API, deterministic evaluation runner, and [public benchmark dashboard](https://kaipso.com/).
 
+The **v0.2.1 Public Presence Update** adds a static [Engineering Blog](frontend/README.md#engineering-blog) and [Privacy Policy](frontend/content/privacy.md) to the website build. The owner has approved the policy and social previews. Production analytics is off by default and requires explicit consent.
+
 [Quick start](#quick-start) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Manifesto](MANIFESTO.md)
 
 ## Quick start

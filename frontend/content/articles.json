@@ -1,0 +1,15 @@
+[
+    {
+        "slug": "structured-output-is-not-enough",
+        "published": true,
+        "title": "Structured Output Is Not Enough: Why AI Agents Need Deterministic Validation",
+        "description": "A real example from an open-source incident investigation agent: every reference was valid, yet the model misread the timeline.",
+        "author": "Viktor Abramov",
+        "date": "2026-12-30",
+        "language": "en",
+        "tags": ["ai", "python", "architecture", "devops"],
+        "cover": "kaipso-devto-01-cover.png",
+        "socialImage": "social.png",
+        "coverAlt": "KAIPSO — Structured Output Is Not Enough: Why AI Agents Need Deterministic Validation"
+    }
+]

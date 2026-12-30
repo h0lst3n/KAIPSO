@@ -14,7 +14,7 @@ ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 
 class Settings(BaseSettings):
     app_name: str = "KAIPSO"
-    app_version: str = "0.2.0"
+    app_version: str = "0.2.1"
     debug: bool = False
     environment: Environment = Environment.DEVELOPMENT
     openai_api_key: SecretStr | None = None

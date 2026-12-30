@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.1 — 2026-12-30 — Public Presence Update
+
+- Added the Engineering Blog with static article pages, preview cards, cover images, RSS and a generated sitemap. The first article covers structured outputs and deterministic validation. Only approved articles enter the build.
+- Added canonical URLs and explicit Open Graph and Twitter Card metadata for the dashboard, blog, articles and Privacy Policy. The dashboard, blog and first article have distinct 1200 × 630 social previews.
+- Shared the responsive navigation across pages and initialized the theme and styles before first paint. Stabilized navigation typography and standardized loading indicators on the Mantine bars style.
+- Added the owner-approved Privacy Policy and verified contact `privacy@kaipso.com` with forwarding through Porkbun to Gmail. The Pages workflow checks the approved policy revision before upload.
+- Enabled consent-based GA4 analytics with fixed 60-day cookie expiry, referrer suppression and withdrawal controls. Verified that Enhanced Measurement and account-level data sharing are off.
+- Synchronized the Python package, API and frontend versions to 0.2.1. The incident investigation contract and historical evaluation records are unchanged.
+
 ## v0.2.0 — 2026-12-29
 
 The KAIPSO Engineering Preview introduces structured incident investigations, deterministic validation, and a benchmark dashboard. Clients upgrading from v0.1.1 must update their response parsing for the breaking changes below. The API, Python package, and frontend now report version 0.2.0.

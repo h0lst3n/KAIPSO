@@ -1,11 +1,17 @@
-import { createTheme } from '@mantine/core';
+import { createTheme, Loader } from '@mantine/core';
 
 export const theme = createTheme({
     primaryColor: 'kaipso',
 
+    components: {
+        Loader: Loader.extend({
+            defaultProps: { type: 'bars', size: 'lg' },
+        }),
+    },
+
     primaryShade: {
         light: 7,
-        dark: 4,
+        dark: 5,
     },
 
     colors: {
@@ -15,9 +21,9 @@ export const theme = createTheme({
             '#c5d5cb',
             '#afc3b6',
             '#a3b8ad',
-            '#86a79a',
+            '#88AAA0',
             '#6b8e7d',
-            '#4f7361',
+            '#55796E',
             '#395848',
             '#293f34',
         ],

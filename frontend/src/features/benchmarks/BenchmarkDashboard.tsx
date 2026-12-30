@@ -13,7 +13,7 @@ export function BenchmarkDashboard() {
     if (loading) {
         return (
             <Center mih={300}>
-                <Loader color="blue" size="lg" type="bars" />
+                <Loader aria-label="Loading benchmarks" />
             </Center>
         );
     }

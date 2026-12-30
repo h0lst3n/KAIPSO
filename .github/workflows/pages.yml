@@ -67,7 +67,7 @@ jobs:
           pnpm build
 
       - name: Verify the publication boundary
-        run: uv run --locked --python 3.12 python frontend/scripts/verify_pages.py
+        run: uv run --locked --python 3.12 python frontend/scripts/verify_pages.py --publish
 
       - name: Upload the static site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

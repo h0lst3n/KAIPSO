@@ -25,7 +25,7 @@ const ScoreChart = ({ baselines }: BenchmarkChartsProps): ReactElement => (
                     {
                         name: 'score_percent',
                         label: 'Manual evaluation score (%)',
-                        color: 'kaipso.5',
+                        color: 'var(--mantine-primary-color-filled)',
                     },
                 ]}
                 curveType="linear"
@@ -51,7 +51,7 @@ const LatencyChart = ({ baselines }: BenchmarkChartsProps): ReactElement => (
                     {
                         name: 'mean_latency_seconds',
                         label: 'Mean Latency (seconds)',
-                        color: 'kaipso.5',
+                        color: 'var(--mantine-primary-color-filled)',
                     },
                 ]}
                 curveType="linear"
@@ -77,7 +77,11 @@ const TokenChart = ({ baselines }: BenchmarkChartsProps): ReactElement => (
                 dataKey="id"
                 withLegend
                 series={[
-                    { name: 'input_tokens', label: 'Input tokens', color: 'kaipso.5' },
+                    {
+                        name: 'input_tokens',
+                        label: 'Input tokens',
+                        color: 'var(--mantine-primary-color-filled)',
+                    },
                     { name: 'output_tokens', label: 'Output tokens', color: 'sand.4' },
                 ]}
             />

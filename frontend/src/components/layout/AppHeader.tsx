@@ -1,67 +1,63 @@
-import {
-    Group,
-    Text,
-    ActionIcon,
-    useMantineColorScheme,
-    useComputedColorScheme,
-} from '@mantine/core';
-import type { ReactElement } from 'react';
+import { ActionIcon, Burger, Group, Menu, useMantineColorScheme } from '@mantine/core';
+import { Moon, Sun } from 'lucide-react';
 
-import { Sun, Moon } from 'lucide-react';
+const links = [
+    { href: '/', label: 'Benchmarks' },
+    { href: '/blog/', label: 'Engineering Blog' },
+    { href: 'https://github.com/h0lst3n/KAIPSO', label: 'GitHub' },
+];
 
-import githubIconBlack from '../../assets/github-black.svg';
-import githubIconWhite from '../../assets/github-white.svg';
-import logoDark from '../../assets/brand/kaipso-logo-dark.svg';
-import logoLight from '../../assets/brand/kaipso-logo-light.svg';
-
-const Header = (): ReactElement => {
+export default function AppHeader({ path }: { path: string }) {
     const { toggleColorScheme } = useMantineColorScheme();
-    const colorScheme = useComputedColorScheme('dark');
-    const isDarkTheme = colorScheme === 'dark';
-
+    const route = path.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+    const current = route.startsWith('/blog/') ? '/blog/' : route;
     return (
-        <Group h="100%" px="lg" justify="space-between">
-            <Group gap="md">
-                <Text size="xl" fw="800" tt="uppercase">
-                    <img
-                        src={isDarkTheme ? logoDark : logoLight}
-                        alt="KAIPSO"
-                        height={40}
-                        style={{ display: 'block', width: 'auto' }}
-                    />
-                </Text>
+        <header className="site-header">
+            <Group className="site-width" justify="space-between" wrap="nowrap">
+                <a href="/" aria-label="KAIPSO home">
+                    <span className="site-logo" aria-hidden="true" />
+                </a>
+                <Group gap="sm" wrap="nowrap">
+                    <Group component="nav" aria-label="Main" visibleFrom="sm" gap="xl">
+                        {links.map(({ href, label }) => (
+                            <a
+                                key={href}
+                                href={href}
+                                aria-current={current === href ? 'page' : undefined}
+                            >
+                                {label}
+                            </a>
+                        ))}
+                    </Group>
+                    <ActionIcon
+                        size="lg"
+                        variant="subtle"
+                        aria-label="Toggle color scheme"
+                        onClick={toggleColorScheme}
+                    >
+                        <Sun size={22} className="mantine-light-hidden" />
+                        <Moon size={22} className="mantine-dark-hidden" />
+                    </ActionIcon>
+                    <Menu id="site-navigation" position="bottom-end" shadow="md">
+                        <Menu.Target>
+                            <Burger hiddenFrom="sm" size="sm" aria-label="Navigation" />
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                            {links.map(({ href, label }) => (
+                                <Menu.Item
+                                    component="a"
+                                    className="site-menu-link"
+                                    key={href}
+                                    href={href}
+                                    aria-current={current === href ? 'page' : undefined}
+                                >
+                                    {label}
+                                </Menu.Item>
+                            ))}
+                        </Menu.Dropdown>
+                    </Menu>
+                </Group>
             </Group>
-
-            <Group gap="xs">
-                <ActionIcon
-                    size="xl"
-                    component="a"
-                    href="https://github.com/h0lst3n/KAIPSO"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="subtle"
-                    aria-label="GitHub repository"
-                >
-                    <img
-                        src={isDarkTheme ? githubIconWhite : githubIconBlack}
-                        width={30}
-                        height={30}
-                        alt=""
-                    />
-                </ActionIcon>
-
-                <ActionIcon
-                    size="xl"
-                    component="button"
-                    variant="subtle"
-                    aria-label={isDarkTheme ? 'Switch to light mode' : 'Switch to dark mode'}
-                    onClick={toggleColorScheme}
-                >
-                    {isDarkTheme ? <Sun size={30} /> : <Moon size={30} />}
-                </ActionIcon>
-            </Group>
-        </Group>
+        </header>
     );
-};
-
-export default Header;
+}

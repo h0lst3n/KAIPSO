@@ -1,6 +1,6 @@
 [project]
 name = "engineering-ops-agent"
-version = "0.2.0"
+version = "0.2.1"
 description = "KAIPSO provides structured incident triage from service logs and descriptions."
 readme = "README.md"
 license = "Apache-2.0"
@@ -36,3 +36,6 @@ dev = [
 testpaths = ["tests"]
 filterwarnings = ["error"]
 asyncio_default_fixture_loop_scope="function"
+
+[tool.ruff.format]
+exclude = ["frontend/content/*/article.md"]

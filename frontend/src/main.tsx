@@ -1,24 +1,21 @@
-import '@mantine/core/styles.css';
-import '@mantine/charts/styles.css';
-
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
 
 import { theme } from './theme';
 
 import App from './App';
 
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/inter/800.css';
-
-createRoot(document.getElementById('root')!).render(
+hydrateRoot(
+    document.getElementById('root')!,
     <StrictMode>
-        <MantineProvider theme={theme} defaultColorScheme="dark">
-            <App />
+        <MantineProvider
+            theme={theme}
+            defaultColorScheme="dark"
+            withCssVariables={false}
+            withGlobalClasses={false}
+        >
+            <App path={location.pathname} />
         </MantineProvider>
     </StrictMode>,
 );

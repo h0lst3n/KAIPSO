@@ -1,12 +1,7 @@
 import { AppLayout } from './components/layout/AppLayout';
-import { BenchmarkDashboard } from './features/benchmarks/BenchmarkDashboard';
 
-function App() {
-    return (
-        <AppLayout>
-            <BenchmarkDashboard />
-        </AppLayout>
-    );
+function App({ path }: { path: string }) {
+    return <AppLayout path={path} />;
 }
 
 export default App;

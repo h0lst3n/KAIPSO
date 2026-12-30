@@ -1,8 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mantine-color-scheme="dark">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="referrer" content="no-referrer" />
+        <link rel="stylesheet" href="/src/components/layout/site.css" />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="KAIPSO Engineering Blog"
+            href="/rss.xml"
+        />
         <meta
             name="description"
             content="Explore KAIPSO incident investigation benchmarks, manual quality scores, HTTP latency, and token usage across synthetic scenarios."
@@ -20,8 +28,21 @@
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="KAIPSO logo" />
+        <meta
+            property="og:image:alt"
+            content="KAIPSO Evaluation Dashboard — Quality scores, latency and token usage"
+        />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="KAIPSO — Evaluation Dashboard" />
+        <meta
+            name="twitter:description"
+            content="Compare historical incident investigation benchmarks and review the evaluation methodology behind KAIPSO."
+        />
+        <meta name="twitter:image" content="https://kaipso.com/kaipso-social.png" />
+        <meta
+            name="twitter:image:alt"
+            content="KAIPSO Evaluation Dashboard — Quality scores, latency and token usage"
+        />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="alternate icon" href="/favicon.ico" />
 
@@ -29,6 +50,8 @@
     </head>
     <body>
         <div id="root"></div>
+        <main id="content"><div id="dashboard"></div></main>
+        <footer id="footer"></footer>
         <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>
