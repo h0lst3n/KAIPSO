@@ -1,4 +1,8 @@
+from typing import TypedDict
+
 from openai import APIConnectionError, APITimeoutError, AsyncOpenAI, RateLimitError
+from openai.types.responses import ResponseTextConfigParam
+from openai.types.shared_params import Reasoning
 
 from engineering_ops_agent.config import ReasoningEffort
 from engineering_ops_agent.llm.exceptions import (
@@ -23,6 +27,11 @@ ERROR_MAP = {
 RESPONSE_COMPLETION_STATUS = {"COMPLETED": "completed", "INCOMPLETE": "incomplete"}
 
 
+class OpenAIRequestOptions(TypedDict, total=False):
+    temperature: float | None
+    reasoning: Reasoning
+
+
 class OpenAIProvider:
     def __init__(
         self,
@@ -32,7 +41,7 @@ class OpenAIProvider:
     ) -> None:
         self._client = client
         self._model = model
-        self._reasoning_effort = reasoning_effort
+        self._reasoning_effort: ReasoningEffort | None = reasoning_effort
 
     @staticmethod
     def check_is_request_refused(response) -> bool:
@@ -59,8 +68,8 @@ class OpenAIProvider:
             raise LLMEmptyResponseError("Response is empty")
 
     async def generate(self, request: LLMRequest) -> LLMResponse:
-        text_config = {"format": {"type": "text"}}
-        additional_params = {}
+        text_config: ResponseTextConfigParam = {"format": {"type": "text"}}
+        additional_params: OpenAIRequestOptions = {}
 
         if self._reasoning_effort in (None, "none"):
             additional_params["temperature"] = request.temperature

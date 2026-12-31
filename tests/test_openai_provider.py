@@ -1,10 +1,14 @@
 from types import SimpleNamespace
+from typing import get_args
 from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
 from httpx2 import Request, Response
 from openai import APIConnectionError, APITimeoutError, AsyncOpenAI, RateLimitError
+from openai.types.shared_params import ReasoningEffort as SDKReasoningEffort
+from pydantic import TypeAdapter
 
+from engineering_ops_agent.config import ReasoningEffort
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,
@@ -25,6 +29,12 @@ REFUSAL_MESSAGE = SimpleNamespace(
     type="message",
     content=[SimpleNamespace(type="refusal", refusal="I can't fulfill this request.")],
 )
+
+
+def test_configured_reasoning_efforts_are_supported_by_openai_sdk():
+    sdk_effort = TypeAdapter(SDKReasoningEffort)
+    for effort in get_args(ReasoningEffort):
+        assert sdk_effort.validate_python(effort, strict=True) == effort
 
 
 @pytest.mark.asyncio
