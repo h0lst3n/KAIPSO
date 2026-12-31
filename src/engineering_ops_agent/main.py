@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from engineering_ops_agent.config import get_settings
+from engineering_ops_agent.config import Settings, get_settings
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
 from engineering_ops_agent.lifespan import lifespan
 from engineering_ops_agent.llm.exceptions import (
@@ -11,7 +11,7 @@ from engineering_ops_agent.llm.exceptions import (
     LLMRateLimitError,
     LLMTimeoutError,
 )
-from engineering_ops_agent.routers import incidents
+from engineering_ops_agent.presentation.api import incidents
 
 LLM_ERROR_MAP = {
     LLMInvalidResponseError: {
@@ -50,20 +50,9 @@ SENSITIVE_DATA_ERROR_RESPONSE = {
     },
 }
 
-settings = get_settings()
 
-app = FastAPI(
-    title=settings.app_name,
-    version=settings.app_version,
-    debug=settings.debug,
-    lifespan=lifespan,
-)
-
-app.include_router(incidents.router, prefix="/api/v1")
-
-
-@app.get("/health")
-async def health():
+async def health(request: Request):
+    settings: Settings = request.app.state.settings
     return {
         "status": "OK",
         "environment": settings.environment,
@@ -71,8 +60,7 @@ async def health():
     }
 
 
-@app.exception_handler(LLMError)
-async def handle_llm_error(request: Request, error: LLMError) -> JSONResponse:
+async def handle_llm_error(request: Request, error: Exception) -> JSONResponse:
     error_response = DEFAULT_ERROR_RESPONSE
 
     for source, target in LLM_ERROR_MAP.items():
@@ -86,8 +74,30 @@ async def handle_llm_error(request: Request, error: LLMError) -> JSONResponse:
     )
 
 
-@app.exception_handler(SensitiveDataDetectedError)
 async def handle_sensitive_data_error(
-    request: Request, error: SensitiveDataDetectedError
+    request: Request, error: Exception
 ) -> JSONResponse:
     return JSONResponse(**SENSITIVE_DATA_ERROR_RESPONSE)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    if settings is None:
+        settings = get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        debug=settings.debug,
+        lifespan=lifespan,
+    )
+    app.state.settings = settings
+    app.include_router(incidents.router, prefix="/api/v1")
+    app.add_api_route(path="/health", endpoint=health)
+    app.add_exception_handler(
+        SensitiveDataDetectedError, handler=handle_sensitive_data_error
+    )
+    app.add_exception_handler(LLMError, handler=handle_llm_error)
+
+    return app
+
+
+app = create_app()

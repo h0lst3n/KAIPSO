@@ -12,7 +12,6 @@ from pydantic import ValidationError
 
 from engineering_ops_agent.config import Settings
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.llm.dependencies import get_llm_provider
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,
@@ -25,7 +24,10 @@ from engineering_ops_agent.llm.exceptions import (
 )
 from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
-from engineering_ops_agent.routers.dependencies import get_incident_service
+from engineering_ops_agent.presentation.api.dependencies import (
+    get_incident_service,
+    get_llm_provider,
+)
 from engineering_ops_agent.schemas import (
     Environment,
     IncidentRequest,

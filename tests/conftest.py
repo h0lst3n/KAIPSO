@@ -7,9 +7,10 @@ from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
 from engineering_ops_agent import lifespan as lifespan_module
-from engineering_ops_agent.config import Settings, get_settings
+from engineering_ops_agent.config import Settings
 from engineering_ops_agent.llm.protocols import LLMProvider
-from engineering_ops_agent.routers.dependencies import get_incident_service
+from engineering_ops_agent.presentation.api.dependencies import get_incident_service
+from engineering_ops_agent.schemas import Environment
 from engineering_ops_agent.services.incident_service import IncidentService
 
 
@@ -17,6 +18,10 @@ from engineering_ops_agent.services.incident_service import IncidentService
 def test_settings() -> Settings:
     return Settings(
         _env_file=None,
+        app_name="KAIPSO",
+        app_version="1.0.0",
+        environment=Environment.DEVELOPMENT,
+        debug=False,
         openai_api_key="test-key",
         openai_model="test-model",
         openai_reasoning_effort=None,
@@ -27,15 +32,21 @@ def test_settings() -> Settings:
     )
 
 
-@pytest.fixture
-def app(test_settings: Settings, monkeypatch: pytest.MonkeyPatch) -> FastAPI:
-    # main reads settings at import time, before the lifespan runs.
-    with patch("engineering_ops_agent.config.get_settings", return_value=test_settings):
-        from engineering_ops_agent.main import app
+@pytest.fixture(scope="session")
+def app_factory():
+    # Importing main also constructs the default ASGI app.
+    with patch(
+        "engineering_ops_agent.config.get_settings",
+        return_value=Settings(_env_file=None),
+    ):
+        from engineering_ops_agent.main import create_app
 
-    monkeypatch.setattr(lifespan_module, "get_settings", lambda: test_settings)
-    monkeypatch.setitem(app.dependency_overrides, get_settings, lambda: test_settings)
-    return app
+    return create_app
+
+
+@pytest.fixture
+def app(test_settings: Settings, app_factory) -> FastAPI:
+    return app_factory(test_settings)
 
 
 @pytest.fixture

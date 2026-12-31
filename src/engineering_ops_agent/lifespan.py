@@ -3,13 +3,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from openai import AsyncOpenAI
 
-from engineering_ops_agent.config import get_settings
+from engineering_ops_agent.config import Settings
 from engineering_ops_agent.llm.providers.openai_provider import OpenAIProvider
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings = get_settings()
+    settings: Settings = app.state.settings
     client = AsyncOpenAI(
         api_key=settings.get_openai_api_key().get_secret_value(),
         timeout=settings.openai_timeout_seconds,

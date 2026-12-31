@@ -3,7 +3,7 @@ from fastapi import FastAPI, Request
 from pydantic import SecretStr
 
 from engineering_ops_agent.config import Settings
-from engineering_ops_agent.llm.dependencies import get_llm_provider
+from engineering_ops_agent.presentation.api.dependencies import get_llm_provider
 
 
 @pytest.mark.parametrize("api_key", [None, SecretStr(""), SecretStr("  ")])
