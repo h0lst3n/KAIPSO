@@ -24,6 +24,10 @@ from engineering_ops_agent.llm.exceptions import (
 )
 from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
+from engineering_ops_agent.modules.investigations.application import incident_service
+from engineering_ops_agent.modules.investigations.application.incident_service import (
+    IncidentService,
+)
 from engineering_ops_agent.presentation.api.dependencies import (
     get_incident_service,
     get_llm_provider,
@@ -34,9 +38,7 @@ from engineering_ops_agent.schemas import (
     IncidentResponse,
     InvestigationResult,
 )
-from engineering_ops_agent.services import incident_service
 from engineering_ops_agent.services.dlp_service import contains_sensitive_data
-from engineering_ops_agent.services.incident_service import IncidentService
 
 SERVICE_NAME = "payment-service"
 ENV_NAME = Environment.PRODUCTION

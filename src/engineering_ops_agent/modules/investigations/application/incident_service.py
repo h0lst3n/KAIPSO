@@ -14,6 +14,16 @@ from engineering_ops_agent.llm.exceptions import (
 )
 from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.llm.schemas import LLMRequest
+from engineering_ops_agent.modules.investigations.domain.evidence import (
+    build_evidence_sources,
+)
+from engineering_ops_agent.modules.investigations.domain.timeline import (
+    build_timeline,
+    sort_timeline_by_time_of_day,
+)
+from engineering_ops_agent.modules.investigations.domain.validator import (
+    validate_investigation,
+)
 from engineering_ops_agent.schemas import (
     IncidentRequest,
     IncidentResponse,
@@ -22,14 +32,6 @@ from engineering_ops_agent.schemas import (
 from engineering_ops_agent.services.dlp_service import (
     validate_sensitive_data,
     validate_sensitive_payload,
-)
-from engineering_ops_agent.services.evidence_service import build_evidence_sources
-from engineering_ops_agent.services.investigation_validator import (
-    validate_investigation,
-)
-from engineering_ops_agent.services.timeline_service import (
-    build_timeline,
-    sort_timeline_by_time_of_day,
 )
 
 

@@ -3,6 +3,15 @@ from unittest.mock import Mock, call
 
 import pytest
 
+from engineering_ops_agent.modules.investigations.domain import validator
+from engineering_ops_agent.modules.investigations.domain.validator import (
+    validate_action_safety,
+    validate_evidence_references,
+    validate_hypothesis_confidence,
+    validate_hypothesis_evidence,
+    validate_investigation,
+    validate_references,
+)
 from engineering_ops_agent.schemas import (
     EstimatedEffort,
     EvidenceReference,
@@ -13,15 +22,6 @@ from engineering_ops_agent.schemas import (
     InvestigationResult,
     Reversibility,
     SecurityFinding,
-)
-from engineering_ops_agent.services import investigation_validator
-from engineering_ops_agent.services.investigation_validator import (
-    validate_action_safety,
-    validate_evidence_references,
-    validate_hypothesis_confidence,
-    validate_hypothesis_evidence,
-    validate_investigation,
-    validate_references,
 )
 
 
@@ -463,7 +463,7 @@ def test_validate_investigation_checks_polarity_before_confidence(
     hypothesis.contradicting_evidence_ids.append("EVID-001")
     confidence_validator = Mock(wraps=validate_hypothesis_confidence)
     monkeypatch.setattr(
-        investigation_validator, "validate_hypothesis_confidence", confidence_validator
+        validator, "validate_hypothesis_confidence", confidence_validator
     )
 
     with pytest.raises(ValueError, match=r"HYP-001.*EVID-001"):
@@ -672,9 +672,7 @@ def test_validate_investigation_checks_safety_of_every_action(
     second = first.model_copy(update={"id": "ACT-002"}, deep=True)
     investigation.proposed_actions.append(second)
     safety_validator = Mock(wraps=validate_action_safety)
-    monkeypatch.setattr(
-        investigation_validator, "validate_action_safety", safety_validator
-    )
+    monkeypatch.setattr(validator, "validate_action_safety", safety_validator)
 
     validate_investigation(investigation, evidence_sources)
 

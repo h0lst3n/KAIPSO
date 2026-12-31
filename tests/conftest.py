@@ -9,9 +9,11 @@ from openai import AsyncOpenAI
 from engineering_ops_agent.bootstrap import lifespan as lifespan_module
 from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.llm.protocols import LLMProvider
+from engineering_ops_agent.modules.investigations.application.incident_service import (
+    IncidentService,
+)
 from engineering_ops_agent.presentation.api.dependencies import get_incident_service
 from engineering_ops_agent.schemas import Environment
-from engineering_ops_agent.services.incident_service import IncidentService
 
 
 @pytest.fixture

@@ -2,15 +2,15 @@ from datetime import time
 
 import pytest
 
+from engineering_ops_agent.modules.investigations.domain.timeline import (
+    build_timeline,
+    extract_log_time,
+    sort_timeline_by_time_of_day,
+)
 from engineering_ops_agent.schemas import (
     EvidenceSource,
     EvidenceSourceType,
     TimelineEntry,
-)
-from engineering_ops_agent.services.timeline_service import (
-    build_timeline,
-    extract_log_time,
-    sort_timeline_by_time_of_day,
 )
 
 

@@ -22,9 +22,14 @@ def build_timeline(sources: list[EvidenceSource]) -> list[TimelineEntry]:
     ]
 
 
+def get_time_key(entry: TimelineEntry) -> time:
+    assert entry.time_of_day is not None
+    return entry.time_of_day
+
+
 def sort_timeline_by_time_of_day(entries: list[TimelineEntry]) -> list[TimelineEntry]:
     timeless_entries = list(filter(lambda entry: entry.time_of_day is None, entries))
     timed_entries = filter(lambda entry: entry.time_of_day is not None, entries)
-    sorted_entries = sorted(timed_entries, key=lambda entry: entry.time_of_day)
+    sorted_entries = sorted(timed_entries, key=get_time_key)
 
     return sorted_entries + timeless_entries

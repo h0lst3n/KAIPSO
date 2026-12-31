@@ -4,7 +4,9 @@ from fastapi import Depends, Request
 
 from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.llm.protocols import LLMProvider
-from engineering_ops_agent.services.incident_service import IncidentService
+from engineering_ops_agent.modules.investigations.application.incident_service import (
+    IncidentService,
+)
 
 
 def get_app_settings(request: Request) -> Settings:

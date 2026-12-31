@@ -3,8 +3,10 @@ import json
 import pytest
 from pydantic import ValidationError
 
+from engineering_ops_agent.modules.investigations.domain.evidence import (
+    build_evidence_sources,
+)
 from engineering_ops_agent.schemas import EvidenceSource, EvidenceSourceType
-from engineering_ops_agent.services.evidence_service import build_evidence_sources
 
 VALID_SOURCE = {
     "id": "LOG-001",

@@ -2,9 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from engineering_ops_agent.modules.investigations.application.incident_service import (
+    IncidentService,
+)
 from engineering_ops_agent.presentation.api.dependencies import get_incident_service
 from engineering_ops_agent.schemas import IncidentRequest, IncidentResponse
-from engineering_ops_agent.services.incident_service import IncidentService
 
 router = APIRouter(
     prefix="/incidents",
