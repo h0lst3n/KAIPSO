@@ -12,18 +12,6 @@ from pydantic import ValidationError
 
 from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.llm.exceptions import (
-    LLMConnectionError,
-    LLMEmptyResponseError,
-    LLMError,
-    LLMIncompleteResponseError,
-    LLMInvalidResponseError,
-    LLMRateLimitError,
-    LLMRefusalError,
-    LLMTimeoutError,
-)
-from engineering_ops_agent.llm.protocols import LLMProvider
-from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
 from engineering_ops_agent.modules.investigations.application import incident_service
 from engineering_ops_agent.modules.investigations.application.incident_service import (
     IncidentService,
@@ -38,7 +26,19 @@ from engineering_ops_agent.schemas import (
     IncidentResponse,
     InvestigationResult,
 )
-from engineering_ops_agent.services.dlp_service import contains_sensitive_data
+from engineering_ops_agent.shared.llm.exceptions import (
+    LLMConnectionError,
+    LLMEmptyResponseError,
+    LLMError,
+    LLMIncompleteResponseError,
+    LLMInvalidResponseError,
+    LLMRateLimitError,
+    LLMRefusalError,
+    LLMTimeoutError,
+)
+from engineering_ops_agent.shared.llm.protocols import LLMProvider
+from engineering_ops_agent.shared.llm.schemas import LLMRequest, LLMResponse
+from engineering_ops_agent.shared.security.dlp import contains_sensitive_data
 
 SERVICE_NAME = "payment-service"
 ENV_NAME = Environment.PRODUCTION
@@ -395,7 +395,7 @@ def test_analyze_with_llm_provider(
     test_settings.llm_max_output_tokens = 768
     agent_path = (
         Path(__file__).resolve().parents[1]
-        / "src/engineering_ops_agent/agents/incident/agent.md"
+        / "src/engineering_ops_agent/modules/investigations/application/prompts/agent.md"
     )
     expected_system_prompt = agent_path.read_text(encoding="utf-8")
     llm_provider_mock.generate.return_value = LLMResponse(

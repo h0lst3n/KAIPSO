@@ -7,11 +7,11 @@ from openai import AsyncOpenAI
 
 from engineering_ops_agent.bootstrap import lifespan as lifespan_module
 from engineering_ops_agent.bootstrap.config import Settings
-from engineering_ops_agent.llm.exceptions import LLMTimeoutError
-from engineering_ops_agent.llm.protocols import LLMProvider
-from engineering_ops_agent.llm.schemas import LLMResponse
 from engineering_ops_agent.presentation.api.dependencies import get_app_settings
 from engineering_ops_agent.schemas import Environment
+from engineering_ops_agent.shared.llm.exceptions import LLMTimeoutError
+from engineering_ops_agent.shared.llm.protocols import LLMProvider
+from engineering_ops_agent.shared.llm.schemas import LLMResponse
 
 
 def test_factory_uses_default_settings_only_when_omitted(

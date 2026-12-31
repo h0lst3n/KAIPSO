@@ -9,7 +9,10 @@ from openai.types.shared_params import ReasoningEffort as SDKReasoningEffort
 from pydantic import TypeAdapter
 
 from engineering_ops_agent.bootstrap.config import ReasoningEffort
-from engineering_ops_agent.llm.exceptions import (
+from engineering_ops_agent.infrastructure.llm.providers.openai_provider import (
+    OpenAIProvider,
+)
+from engineering_ops_agent.shared.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,
     LLMIncompleteResponseError,
@@ -18,8 +21,7 @@ from engineering_ops_agent.llm.exceptions import (
     LLMRefusalError,
     LLMTimeoutError,
 )
-from engineering_ops_agent.llm.providers.openai_provider import OpenAIProvider
-from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
+from engineering_ops_agent.shared.llm.schemas import LLMRequest, LLMResponse
 
 TEXT_MESSAGE = SimpleNamespace(
     type="message",

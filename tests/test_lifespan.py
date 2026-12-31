@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from engineering_ops_agent.bootstrap import lifespan as lifespan_module
-from engineering_ops_agent.llm.schemas import LLMResponse
+from engineering_ops_agent.shared.llm.schemas import LLMResponse
 
 
 @pytest.mark.parametrize(

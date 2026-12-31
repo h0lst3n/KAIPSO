@@ -5,8 +5,8 @@ from unittest.mock import Mock
 import pytest
 
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.services import dlp_service
-from engineering_ops_agent.services.dlp_service import (
+from engineering_ops_agent.shared.security import dlp
+from engineering_ops_agent.shared.security.dlp import (
     contains_bearer_token,
     contains_credentials,
     contains_private_key,
@@ -151,7 +151,7 @@ def test_combined_detection_short_circuits(monkeypatch):
     first = Mock(return_value=False)
     match = Mock(return_value=True)
     unused = Mock(side_effect=AssertionError("detector ran after a match"))
-    monkeypatch.setattr(dlp_service, "SENSITIVE_DATA_DETECTORS", [first, match, unused])
+    monkeypatch.setattr(dlp, "SENSITIVE_DATA_DETECTORS", [first, match, unused])
 
     assert contains_sensitive_data("sample")
     first.assert_called_once_with("sample")

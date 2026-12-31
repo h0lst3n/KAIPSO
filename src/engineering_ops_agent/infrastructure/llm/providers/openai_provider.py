@@ -5,7 +5,7 @@ from openai.types.responses import ResponseTextConfigParam
 from openai.types.shared_params import Reasoning
 
 from engineering_ops_agent.bootstrap.config import ReasoningEffort
-from engineering_ops_agent.llm.exceptions import (
+from engineering_ops_agent.shared.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,
     LLMIncompleteResponseError,
@@ -14,7 +14,7 @@ from engineering_ops_agent.llm.exceptions import (
     LLMRefusalError,
     LLMTimeoutError,
 )
-from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
+from engineering_ops_agent.shared.llm.schemas import LLMRequest, LLMResponse
 
 PROVIDER_NAME = "openai"
 

@@ -3,7 +3,7 @@ from datetime import time
 
 import pytest
 
-from engineering_ops_agent.agents.incident.prompt import (
+from engineering_ops_agent.modules.investigations.application.prompts.prompt import (
     _serialize_entries,
     _serialize_sources,
     _serialize_timeline,

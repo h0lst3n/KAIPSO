@@ -4,14 +4,14 @@ from fastapi.responses import JSONResponse
 from engineering_ops_agent.bootstrap.config import Settings, get_settings
 from engineering_ops_agent.bootstrap.lifespan import lifespan
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.llm.exceptions import (
+from engineering_ops_agent.presentation.api import incidents
+from engineering_ops_agent.shared.llm.exceptions import (
     LLMConnectionError,
     LLMError,
     LLMInvalidResponseError,
     LLMRateLimitError,
     LLMTimeoutError,
 )
-from engineering_ops_agent.presentation.api import incidents
 
 LLM_ERROR_MAP = {
     LLMInvalidResponseError: {

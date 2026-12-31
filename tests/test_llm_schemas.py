@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
+from engineering_ops_agent.shared.llm.schemas import LLMRequest, LLMResponse
 
 VALID_RESPONSE = {"text": "Result", "provider": "openai", "model": "test-model"}
 

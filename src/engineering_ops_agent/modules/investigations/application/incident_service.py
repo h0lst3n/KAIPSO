@@ -2,18 +2,12 @@ import asyncio
 
 from pydantic import ValidationError
 
-from engineering_ops_agent.agents.incident.prompt import (
+from engineering_ops_agent.bootstrap.config import Settings
+from engineering_ops_agent.exceptions import SensitiveDataDetectedError
+from engineering_ops_agent.modules.investigations.application.prompts.prompt import (
     build_incident_prompt,
     load_system_prompt,
 )
-from engineering_ops_agent.bootstrap.config import Settings
-from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.llm.exceptions import (
-    LLMInvalidResponseError,
-    LLMTimeoutError,
-)
-from engineering_ops_agent.llm.protocols import LLMProvider
-from engineering_ops_agent.llm.schemas import LLMRequest
 from engineering_ops_agent.modules.investigations.domain.evidence import (
     build_evidence_sources,
 )
@@ -29,7 +23,13 @@ from engineering_ops_agent.schemas import (
     IncidentResponse,
     InvestigationResult,
 )
-from engineering_ops_agent.services.dlp_service import (
+from engineering_ops_agent.shared.llm.exceptions import (
+    LLMInvalidResponseError,
+    LLMTimeoutError,
+)
+from engineering_ops_agent.shared.llm.protocols import LLMProvider
+from engineering_ops_agent.shared.llm.schemas import LLMRequest
+from engineering_ops_agent.shared.security.dlp import (
     validate_sensitive_data,
     validate_sensitive_payload,
 )
