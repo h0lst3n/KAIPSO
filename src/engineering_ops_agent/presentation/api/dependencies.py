@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.services.incident_service import IncidentService
 

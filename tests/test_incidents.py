@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 from pydantic import ValidationError
 
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,

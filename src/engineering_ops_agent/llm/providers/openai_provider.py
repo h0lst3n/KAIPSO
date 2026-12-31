@@ -4,7 +4,7 @@ from openai import APIConnectionError, APITimeoutError, AsyncOpenAI, RateLimitEr
 from openai.types.responses import ResponseTextConfigParam
 from openai.types.shared_params import Reasoning
 
-from engineering_ops_agent.config import ReasoningEffort
+from engineering_ops_agent.bootstrap.config import ReasoningEffort
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,

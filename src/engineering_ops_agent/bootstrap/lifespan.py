@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from openai import AsyncOpenAI
 
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.llm.providers.openai_provider import OpenAIProvider
 
 

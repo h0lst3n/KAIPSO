@@ -1,9 +1,9 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from engineering_ops_agent.config import Settings, get_settings
+from engineering_ops_agent.bootstrap.config import Settings, get_settings
+from engineering_ops_agent.bootstrap.lifespan import lifespan
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.lifespan import lifespan
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,
     LLMError,

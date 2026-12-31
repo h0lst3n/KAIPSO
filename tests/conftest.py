@@ -6,8 +6,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from engineering_ops_agent import lifespan as lifespan_module
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap import lifespan as lifespan_module
+from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.presentation.api.dependencies import get_incident_service
 from engineering_ops_agent.schemas import Environment
@@ -36,7 +36,7 @@ def test_settings() -> Settings:
 def app_factory():
     # Importing main also constructs the default ASGI app.
     with patch(
-        "engineering_ops_agent.config.get_settings",
+        "engineering_ops_agent.bootstrap.config.get_settings",
         return_value=Settings(_env_file=None),
     ):
         from engineering_ops_agent.main import create_app

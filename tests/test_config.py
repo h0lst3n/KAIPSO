@@ -1,9 +1,10 @@
 import os
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap.config import BASE_DIR, Settings
 
 
 @pytest.fixture(autouse=True)
@@ -12,6 +13,14 @@ def isolate_settings_environment(monkeypatch: pytest.MonkeyPatch):
     for name in tuple(os.environ):
         if name.casefold() in settings_fields:
             monkeypatch.delenv(name)
+
+
+def test_default_env_file_is_relative_to_repository_root(monkeypatch, tmp_path):
+    repository_root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(tmp_path)
+
+    assert BASE_DIR == repository_root
+    assert Settings.model_config["env_file"] == repository_root / ".env"
 
 
 def test_openai_defaults_to_luna_with_low_reasoning():

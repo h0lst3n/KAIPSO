@@ -5,8 +5,8 @@ from fastapi import Request
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from engineering_ops_agent import lifespan as lifespan_module
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap import lifespan as lifespan_module
+from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.llm.exceptions import LLMTimeoutError
 from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.llm.schemas import LLMResponse

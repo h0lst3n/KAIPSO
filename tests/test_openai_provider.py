@@ -8,7 +8,7 @@ from openai import APIConnectionError, APITimeoutError, AsyncOpenAI, RateLimitEr
 from openai.types.shared_params import ReasoningEffort as SDKReasoningEffort
 from pydantic import TypeAdapter
 
-from engineering_ops_agent.config import ReasoningEffort
+from engineering_ops_agent.bootstrap.config import ReasoningEffort
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,

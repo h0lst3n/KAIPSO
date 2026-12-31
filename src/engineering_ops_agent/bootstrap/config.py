@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from engineering_ops_agent.schemas import Environment
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parents[3]
 
 ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 

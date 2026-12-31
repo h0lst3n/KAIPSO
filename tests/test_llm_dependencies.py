@@ -2,7 +2,7 @@ import pytest
 from fastapi import FastAPI, Request
 from pydantic import SecretStr
 
-from engineering_ops_agent.config import Settings
+from engineering_ops_agent.bootstrap.config import Settings
 from engineering_ops_agent.presentation.api.dependencies import get_llm_provider
 
 

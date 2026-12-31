@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from engineering_ops_agent import lifespan as lifespan_module
+from engineering_ops_agent.bootstrap import lifespan as lifespan_module
 from engineering_ops_agent.llm.schemas import LLMResponse
 
 
