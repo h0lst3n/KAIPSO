@@ -18,7 +18,7 @@ KAIPSO is a self-hosted incident investigation assistant for engineers. Submit a
 
 The [**v0.2.0 Engineering Preview**](https://github.com/h0lst3n/KAIPSO/releases/tag/v0.2.0) includes the incident analysis API, deterministic evaluation runner, and [public benchmark dashboard](https://kaipso.com/).
 
-The **v0.2.1 Public Presence Update** adds a static [Engineering Blog](frontend/README.md#engineering-blog) and [Privacy Policy](frontend/content/privacy.md) to the website build. The owner has approved the policy and social previews. Production analytics is off by default and requires explicit consent.
+The latest release, [**v0.2.1 Public Presence Update**](https://github.com/h0lst3n/KAIPSO/releases/tag/v0.2.1), adds a static [Engineering Blog](frontend/README.md#engineering-blog) and [Privacy Policy](frontend/content/privacy.md) to the website build. The owner has approved the policy and social previews. Production analytics is off by default and requires explicit consent.
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Manifesto](MANIFESTO.md)
 
@@ -34,13 +34,13 @@ uv sync --locked --python 3.12
 cp .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in the local `.env` file before starting the API. A missing or blank key prevents startup. Keep credentials out of Git. The tests and the local dashboard can run without a key.
+Replace the placeholder for `OPENAI_API_KEY` in the repository root’s `.env` file before starting the API. Environment variables override values in that file. A missing or blank key prevents startup. Keep credentials out of Git. The tests and the local dashboard can run without a key.
 
 ```sh
 uv run --locked uvicorn engineering_ops_agent.main:app --reload
 ```
 
-Open [API docs](http://127.0.0.1:8000/docs) or check [application health](http://127.0.0.1:8000/health). `GET /health` reports status, version, and environment without testing provider connectivity. `POST /api/v1/incidents/analyze` sends incident data to the configured model and may incur charges.
+Open [API docs](http://127.0.0.1:8000/docs) or check [application health](http://127.0.0.1:8000/health). If port 8000 is in use, append `--port 8001` to the Uvicorn command and use that port in the local URLs. `GET /health` reports status, version, and environment without testing provider connectivity. `POST /api/v1/incidents/analyze` sends incident data to the configured model and may incur charges.
 
 ### Model configuration
 
@@ -67,20 +67,34 @@ The provider-independent deadline covers the wait for generation, including any 
 
 ## Architecture
 
-1. **Request and evidence.** FastAPI validates the request. `IncidentService` scans the input for sensitive patterns and assigns each log a stable ID starting at `LOG-001`. The original content and order are preserved.
-2. **Prompt construction.** The service serializes evidence and a separate timeline as JSON. It sorts leading `HH:MM:SS` times, keeps ties in input order, and places untimed entries last. It checks the rendered user and system prompts independently before sending them.
-3. **Generation.** A provider interface isolates the OpenAI Responses API adapter. FastAPI shares one async client per application lifespan. The adapter requests strict structured output and checks for refusals, incomplete responses, and empty text.
-4. **Validation.** The service scans raw output, parses `InvestigationResult`, checks entity IDs and references, and verifies that each excerpt occurs verbatim in its source. It checks evidence polarity, confidence consistency, action safety, and security finding references. The final decoded response is scanned recursively before delivery.
+The current source tree organizes the backend as a modular monolith. One FastAPI application handles each investigation in a single request. The package layout below reflects the refactoring since v0.2.1.
 
-| Area | Implementation |
-|---|---|
-| API, configuration and lifecycle | [src/engineering_ops_agent](src/engineering_ops_agent/) |
-| Prompt and timeline | [agents/incident](src/engineering_ops_agent/agents/incident/) and [timeline service](src/engineering_ops_agent/services/timeline_service.py) |
-| Schemas and deterministic checks | [schemas.py](src/engineering_ops_agent/schemas.py) and [services](src/engineering_ops_agent/services/) |
-| Provider protocol and OpenAI adapter | [llm](src/engineering_ops_agent/llm/) |
-| Evaluation cases, runner and reviewed baselines | [evaluations](evaluations/) |
-| Local dashboard | [frontend](frontend/) |
-| Regression tests | [tests](tests/) |
+### Package structure
+
+| Layer | Responsibility | Source |
+|---|---|---|
+| Presentation | Defines the incident endpoint and resolves request dependencies. The application entry point registers the health route and translates errors into HTTP responses. | [API routes](src/engineering_ops_agent/presentation/api/incidents.py) · [Dependencies](src/engineering_ops_agent/presentation/api/dependencies.py) · [Entry point](src/engineering_ops_agent/main.py) |
+| Bootstrap | Loads settings, initializes the OpenAI client and provider at startup, and closes the client at shutdown or after provider initialization fails. | [Configuration](src/engineering_ops_agent/bootstrap/config.py) · [Lifespan](src/engineering_ops_agent/bootstrap/lifespan.py) |
+| Investigation | Coordinates analysis, builds prompts, and applies deterministic rules for evidence, chronology, and investigation integrity. | [Application service](src/engineering_ops_agent/modules/investigations/application/incident_service.py) · [Prompts](src/engineering_ops_agent/modules/investigations/application/prompts/) · [Domain](src/engineering_ops_agent/modules/investigations/domain/) |
+| Infrastructure | Adapts the shared generation contract to the OpenAI Responses API and translates SDK errors. | [OpenAI provider](src/engineering_ops_agent/infrastructure/llm/providers/openai_provider.py) |
+| Shared | Defines the LLM protocol, request and response models, provider-independent errors, and sensitive-data checks. | [LLM contracts](src/engineering_ops_agent/shared/llm/) · [DLP checks](src/engineering_ops_agent/shared/security/dlp.py) |
+
+The [backend package](src/engineering_ops_agent/) also contains the [Pydantic models](src/engineering_ops_agent/schemas.py), [reusable field constraints](src/engineering_ops_agent/constrained_types.py), and [sensitive-data exception](src/engineering_ops_agent/exceptions.py). The [evaluation runner](evaluations/runner/), [dashboard](frontend/), and [regression tests](tests/) live outside the backend package.
+
+### Application factory and dependency injection
+
+`create_app(settings)` creates a FastAPI instance, stores its settings in `app.state`, and registers routes and exception handlers. With no argument, it uses cached default settings. Uvicorn imports the default instance as `engineering_ops_agent.main:app`. Tests can create separate applications with different settings.
+
+Each application lifespan owns one SDK client and one provider. For an analysis request, FastAPI uses `Depends(get_incident_service)` to retrieve the settings and provider from the requesting application and construct `IncidentService`. The service accepts both dependencies directly, so it can also run outside FastAPI.
+
+The [LLMProvider protocol](src/engineering_ops_agent/shared/llm/protocols.py) defines one asynchronous operation, `generate(request: LLMRequest) -> LLMResponse`. The investigation service calls this interface. Bootstrap selects the OpenAI adapter, and tests can supply a mock with the same interface.
+
+### Investigation flow
+
+1. **Request and evidence.** FastAPI validates the request. The service scans the input for sensitive patterns and [assigns each log an ID](src/engineering_ops_agent/modules/investigations/domain/evidence.py) starting at `LOG-001` for that request. It preserves the original content and order.
+2. **Prompt construction.** The [timeline](src/engineering_ops_agent/modules/investigations/domain/timeline.py) sorts leading `HH:MM:SS` times, keeps ties in input order, and places untimed entries last. The [prompt builder](src/engineering_ops_agent/modules/investigations/application/prompts/prompt.py) serializes sources and timeline entries as separate JSON arrays and reads [system instructions](src/engineering_ops_agent/modules/investigations/application/prompts/agent.md). The service checks each prompt independently before sending it.
+3. **Generation.** The service supplies the `InvestigationResult` JSON Schema and token budget. The adapter requests strict structured output and checks for refusals, incomplete responses, and empty text.
+4. **Validation.** The service scans raw output and parses `InvestigationResult`. The [validator](src/engineering_ops_agent/modules/investigations/domain/validator.py) checks IDs, references, verbatim excerpts, evidence polarity, confidence consistency, action safety, and security finding references. The service scans the final decoded response recursively before delivery.
 
 ### Investigation contract
 
@@ -224,6 +238,8 @@ See the [frontend guide](frontend/README.md) for local preview and [GitHub Pages
 - **Pattern-based blocking.** The service checks selected private-key markers, Bearer authorization headers, and recognized credential assignments. It blocks matches without automatic redaction. Placeholders can trigger false positives and unrecognized formats can escape detection. Input or prompt matches return HTTP 422 `SENSITIVE_DATA_DETECTED`. Blocked or invalid model output returns HTTP 502 `LLM_INVALID_RESPONSE`.
 - **Semantic review.** Exact quotations and valid references do not establish causality. Confidence and effort are qualitative. Security findings are advisory and cannot establish protection against attacks.
 - **Time and context.** The timeline lacks dates and time zones. It cannot resolve chronology across midnight. OpenAI is the only implemented provider. The service has no application-level retries, fallback, or provider routing.
+- **Incident state.** Each request starts a new investigation. Source IDs are scoped to that request. Persistent incidents, investigation history, and action outcomes are planned for v0.3.0.
+- **Architecture.** The domain rules run independently of FastAPI and the SDK. The application service still depends on the full bootstrap `Settings` object, and the OpenAI adapter imports `ReasoningEffort` from bootstrap. HTTP, investigation, and structured LLM output share Pydantic models, so model changes can affect multiple contracts. The service reads the system prompt from disk on each analysis.
 - **Evaluation scope.** Single runs on synthetic scenarios leave variability unmeasured. Local checkout metadata cannot identify a remote server build. The runner does not measure inference cost, and filesystem writes are non-atomic.
 
 ## Development
@@ -237,6 +253,12 @@ uv run --locked ruff format --check .
 ```
 
 For frontend checks, generate the dashboard data first and run `pnpm lint` and `pnpm build` inside `frontend/`.
+
+### CLI and packaging limitations
+
+Start the API with Uvicorn as shown in [Quick start](#quick-start). The [installed console command](pyproject.toml) `engineering-ops-agent` currently [prints a greeting](src/engineering_ops_agent/__init__.py) even with `--help`. A usable application CLI remains technical debt.
+
+The evaluation CLI runs from a repository checkout with development dependencies. The wheel includes the backend and system prompt. For a standalone wheel installation, configure the API through environment variables because the default `.env` path is derived from the installed package location.
 
 ## Roadmap
 
