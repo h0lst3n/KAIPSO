@@ -9,6 +9,7 @@ from openai import AsyncOpenAI
 from engineering_ops_agent import lifespan as lifespan_module
 from engineering_ops_agent.config import Settings, get_settings
 from engineering_ops_agent.llm.protocols import LLMProvider
+from engineering_ops_agent.routers.dependencies import get_incident_service
 from engineering_ops_agent.services.incident_service import IncidentService
 
 
@@ -49,12 +50,12 @@ def sdk_client_factory(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 @pytest.fixture
 def incident_service_mock(app: FastAPI) -> Generator[AsyncMock, None, None]:
     mock = AsyncMock(spec=IncidentService)
-    app.dependency_overrides[IncidentService] = lambda: mock
+    app.dependency_overrides[get_incident_service] = lambda: mock
 
     try:
         yield mock
     finally:
-        app.dependency_overrides.pop(IncidentService, None)
+        app.dependency_overrides.pop(get_incident_service, None)
 
 
 @pytest.fixture

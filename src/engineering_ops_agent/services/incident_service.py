@@ -1,16 +1,13 @@
 import asyncio
-from typing import Annotated
 
-from fastapi import Depends
 from pydantic import ValidationError
 
 from engineering_ops_agent.agents.incident.prompt import (
     build_incident_prompt,
     load_system_prompt,
 )
-from engineering_ops_agent.config import Settings, get_settings
+from engineering_ops_agent.config import Settings
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
-from engineering_ops_agent.llm.dependencies import get_llm_provider
 from engineering_ops_agent.llm.exceptions import (
     LLMInvalidResponseError,
     LLMTimeoutError,
@@ -39,8 +36,8 @@ from engineering_ops_agent.services.timeline_service import (
 class IncidentService:
     def __init__(
         self,
-        llm_provider: Annotated[LLMProvider, Depends(get_llm_provider)],
-        settings: Annotated[Settings, Depends(get_settings)],
+        llm_provider: LLMProvider,
+        settings: Settings,
     ) -> None:
         self._llm_provider = llm_provider
         self._settings = settings

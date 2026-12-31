@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from engineering_ops_agent.routers.dependencies import get_incident_service
 from engineering_ops_agent.schemas import IncidentRequest, IncidentResponse
 from engineering_ops_agent.services.incident_service import IncidentService
 
@@ -14,6 +15,6 @@ router = APIRouter(
 @router.post("/analyze")
 async def analyze_incident(
     incident: IncidentRequest,
-    service: Annotated[IncidentService, Depends(IncidentService)],
+    service: Annotated[IncidentService, Depends(get_incident_service)],
 ) -> IncidentResponse:
     return await service.analyze(incident)

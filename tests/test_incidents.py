@@ -2,7 +2,7 @@ import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, get_type_hints
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
@@ -10,7 +10,9 @@ from fastapi.testclient import TestClient
 from httpx2 import Response
 from pydantic import ValidationError
 
+from engineering_ops_agent.config import Settings
 from engineering_ops_agent.exceptions import SensitiveDataDetectedError
+from engineering_ops_agent.llm.dependencies import get_llm_provider
 from engineering_ops_agent.llm.exceptions import (
     LLMConnectionError,
     LLMEmptyResponseError,
@@ -21,7 +23,9 @@ from engineering_ops_agent.llm.exceptions import (
     LLMRefusalError,
     LLMTimeoutError,
 )
+from engineering_ops_agent.llm.protocols import LLMProvider
 from engineering_ops_agent.llm.schemas import LLMRequest, LLMResponse
+from engineering_ops_agent.routers.dependencies import get_incident_service
 from engineering_ops_agent.schemas import (
     Environment,
     IncidentRequest,
@@ -249,6 +253,61 @@ def test_incident_request_accepts_non_empty_log_entries(logs: list[str]):
     request = IncidentRequest(service=SERVICE_NAME, environment=ENV_NAME, logs=logs)
 
     assert request.logs == logs
+
+
+def test_incident_service_constructor_accepts_plain_dependencies(
+    llm_provider_mock, test_settings
+):
+    hints = get_type_hints(IncidentService.__init__, include_extras=True)
+    assert hints["llm_provider"] is LLMProvider
+    assert hints["settings"] is Settings
+
+    service = IncidentService(llm_provider=llm_provider_mock, settings=test_settings)
+    assert isinstance(service, IncidentService)
+
+
+@pytest.mark.asyncio
+async def test_get_incident_service_uses_supplied_dependencies(
+    llm_provider_mock, test_settings
+):
+    test_settings.llm_max_output_tokens = 512
+    llm_provider_mock.generate.return_value = LLMResponse(
+        text=json.dumps(LLM_INVESTIGATION),
+        provider="openai",
+        model="test-model",
+    )
+    service = get_incident_service(provider=llm_provider_mock, settings=test_settings)
+    assert isinstance(service, IncidentService)
+
+    response = await service.analyze(
+        IncidentRequest(service=SERVICE_NAME, environment=ENV_NAME, logs=LOGS_MOCK)
+    )
+
+    llm_provider_mock.generate.assert_awaited_once()
+    (request,) = llm_provider_mock.generate.await_args.args
+    assert request.max_tokens == 512
+    assert response.investigation.model_dump(mode="json") == LLM_INVESTIGATION
+
+
+def test_analyze_incident_uses_provider_override(
+    client, app, llm_provider_mock, monkeypatch
+):
+    provider = AsyncMock(spec=LLMProvider)
+    provider.generate.return_value = LLMResponse(
+        text=json.dumps(LLM_INVESTIGATION),
+        provider="openai",
+        model="test-model",
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_llm_provider, lambda: provider)
+
+    response = make_analyze_call(
+        client, {"service": SERVICE_NAME, "environment": ENV_NAME, "logs": LOGS_MOCK}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["investigation"] == LLM_INVESTIGATION
+    provider.generate.assert_awaited_once()
+    llm_provider_mock.generate.assert_not_awaited()
 
 
 def test_analyze_incident_mocked(client: TestClient, incident_service_mock: AsyncMock):
