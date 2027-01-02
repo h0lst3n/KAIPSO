@@ -1,0 +1,22 @@
+name: kaipso-test
+
+services:
+  postgres:
+    image: postgres:17
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: "kaipso_test"
+      POSTGRES_USER: "kaipso_test_admin"
+      POSTGRES_PASSWORD: "${KAIPSO_TEST_DB_PASSWORD:?Database password is required}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  postgres_test_data:

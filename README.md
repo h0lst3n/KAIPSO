@@ -20,7 +20,7 @@ The [**v0.2.0 Engineering Preview**](https://github.com/h0lst3n/KAIPSO/releases/
 
 The latest release, [**v0.2.1 Public Presence Update**](https://github.com/h0lst3n/KAIPSO/releases/tag/v0.2.1), adds a static [Engineering Blog](frontend/README.md#engineering-blog) and [Privacy Policy](frontend/content/privacy.md) to the website build. The owner has approved the policy and social previews. Production analytics is off by default and requires explicit consent.
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Manifesto](MANIFESTO.md)
+[Quick start](#quick-start) · [PostgreSQL](#postgresql-setup) · [Architecture](#architecture) · [Example](#synthetic-incident-example) · [Evaluation](#evaluation) · [Dashboard](#evaluation-dashboard) · [Limitations](#limitations-and-security) · [Tests](#development) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Manifesto](MANIFESTO.md)
 
 ## Quick start
 
@@ -31,7 +31,7 @@ git clone https://github.com/h0lst3n/KAIPSO
 cd KAIPSO
 uv python install 3.12
 uv sync --locked --python 3.12
-cp .env.example .env
+(umask 077 && cp -n .env.example .env)
 ```
 
 Replace the placeholder for `OPENAI_API_KEY` in the repository root’s `.env` file before starting the API. Environment variables override values in that file. A missing or blank key prevents startup. Keep credentials out of Git. The tests and the local dashboard can run without a key.
@@ -64,6 +64,87 @@ For a legacy non-reasoning model, set `openai_reasoning_effort=None` when constr
 | `LLM_DEADLINE_SECONDS` | 90 | Application deadline in seconds for the entire asynchronous provider call |
 
 The provider-independent deadline covers the wait for generation, including any SDK retries. Prompt construction and response validation run outside it. A transport timeout or an expired application deadline returns HTTP 504 with `{"code":"LLM_TIMEOUT","message":"LLM provider request timed out"}`. Deadline expiry cancels the local wait. Remote inference may continue after cancellation.
+
+## PostgreSQL setup
+
+The development branch includes optional PostgreSQL 17 infrastructure for v0.3.0. The API still processes each investigation in memory. It accepts `DATABASE_URL` but does not open a database connection. The API, health check, and current tests run without PostgreSQL.
+
+### Local development and testing
+
+Install Docker with Compose v2 or later. Run the commands from the repository root. Each service binds to loopback and stores its data in a separate named volume.
+
+| Environment | Compose file | Host port | Database | Administrator | Application role | Volume key |
+|---|---|---:|---|---|---|---|
+| Development | [compose.yaml](compose.yaml) | 5432 | `kaipso` | `kaipso_admin` | `kaipso_app` | `postgres_data` |
+| Testing | [compose.test.yaml](compose.test.yaml) | 5433 | `kaipso_test` | `kaipso_test_admin` | `kaipso_test_app` | `postgres_test_data` |
+
+Development uses the checkout directory name as its default Compose project. Testing uses `kaipso-test`. Keep the same project names across restarts. The actual volume names include the project prefix.
+
+For a fresh installation, generate independent administrator passwords in `.env.postgres`. This command creates the file with owner-only permissions and refuses to overwrite an existing file.
+
+```sh
+uv run --locked python - <<'PY'
+import os
+import secrets
+
+with os.fdopen(os.open(".env.postgres", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+    for name in ("KAIPSO_DEV_DB_PASSWORD", "KAIPSO_TEST_DB_PASSWORD"):
+        file.write(f"{name}={secrets.token_hex(32)}\n")
+PY
+```
+
+Keep `.env` and `.env.postgres` private and outside Git. The application reads `.env`, while Compose reads `.env.postgres` through the explicit flag below. Shell variables take precedence. Avoid printing the resolved Compose configuration because it contains administrator passwords.
+
+```sh
+docker compose --env-file .env.postgres -f compose.yaml up -d --wait
+docker compose --env-file .env.postgres -f compose.test.yaml up -d --wait
+```
+
+The healthchecks use `pg_isready` to check readiness. A healthy service can accept connections, but that check does not verify passwords. The image initializes the administrator and database only when the data directory is empty. Editing `.env.postgres` later does not rotate existing passwords.
+
+### Create application roles
+
+On each fresh database, connect as its administrator using the container's local socket. Generate a different random password for each application role in a password manager. Enter it twice at the hidden `\password` prompts. Run each role creation once.
+
+```sh
+docker compose --env-file .env.postgres -f compose.yaml exec postgres psql -X -U kaipso_admin -d kaipso
+```
+
+```sql
+CREATE ROLE kaipso_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+\password kaipso_app
+\q
+```
+
+```sh
+docker compose --env-file .env.postgres -f compose.test.yaml exec postgres psql -X -U kaipso_test_admin -d kaipso_test
+```
+
+```sql
+CREATE ROLE kaipso_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+\password kaipso_test_app
+\q
+```
+
+The roles inherit PostgreSQL's default `PUBLIC` privileges, including temporary tables and access to other databases that allow public connections. They cannot create roles or tables in the default `public` schema. No application tables or migrations exist yet.
+
+To check password authentication, use a host installation of `psql` and the published ports. The image trusts local connections inside the container, including its own loopback interface.
+
+```sh
+psql -X -h 127.0.0.1 -p 5432 -U kaipso_app -d kaipso -W -c 'SELECT current_user, current_database();'
+psql -X -h 127.0.0.1 -p 5433 -U kaipso_test_app -d kaipso_test -W -c 'SELECT current_user, current_database();'
+```
+
+### Shutdown and external PostgreSQL
+
+Stop and remove the containers while retaining both named volumes. Use the same startup commands to reopen them.
+
+```sh
+docker compose --env-file .env.postgres -f compose.test.yaml down
+docker compose --env-file .env.postgres -f compose.yaml down
+```
+
+For an external server, skip Compose and set `DATABASE_URL` in the process environment or the root `.env` file. Use a restricted role and percent-encode reserved characters in credentials. For example, use `postgresql://kaipso_app:REPLACE_WITH_APP_PASSWORD@db.example.org:5432/kaipso?sslmode=verify-full` with the server's trusted CA configured. The setting is an optional `SecretStr` and masks its value in logs and JSON serialization. Omit it to keep the default `None`. KAIPSO currently performs no URL validation or connectivity checks.
 
 ## Architecture
 

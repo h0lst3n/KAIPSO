@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
 from engineering_ops_agent.bootstrap.config import BASE_DIR, Settings
 
@@ -21,6 +21,42 @@ def test_default_env_file_is_relative_to_repository_root(monkeypatch, tmp_path):
 
     assert BASE_DIR == repository_root
     assert Settings.model_config["env_file"] == repository_root / ".env"
+
+
+def test_database_url_is_optional():
+    assert Settings(_env_file=None).database_url is None
+    assert Settings(_env_file=None, database_url=None).database_url is None
+
+
+def test_database_url_from_dotenv_is_masked(tmp_path):
+    url = "postgresql://kaipso_app:synthetic-password@localhost:5432/kaipso"
+    env_file = tmp_path / ".env"
+    env_file.write_text(f"DATABASE_URL={url}\n", encoding="utf-8")
+
+    settings = Settings(_env_file=env_file)
+
+    assert isinstance(settings.database_url, SecretStr)
+    assert settings.database_url.get_secret_value() == url
+    assert str(settings.database_url) == "**********"
+    assert settings.model_dump(mode="json")["database_url"] == "**********"
+    for output in (str(settings), repr(settings), settings.model_dump_json()):
+        assert "synthetic-password" not in output
+        assert url not in output
+
+
+def test_database_url_environment_overrides_dotenv(monkeypatch, tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "DATABASE_URL=postgresql://kaipso_app:synthetic@localhost:5432/kaipso\n",
+        encoding="utf-8",
+    )
+    override = "postgresql://kaipso_test_app:synthetic@localhost:5433/kaipso_test"
+    monkeypatch.setenv("DATABASE_URL", override)
+
+    settings = Settings(_env_file=env_file)
+
+    assert isinstance(settings.database_url, SecretStr)
+    assert settings.database_url.get_secret_value() == override
 
 
 def test_openai_defaults_to_luna_with_low_reasoning():

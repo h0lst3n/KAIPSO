@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     openai_max_retries: int = Field(default=0, ge=0)
     llm_max_output_tokens: int = Field(default=4096, gt=0)
     llm_deadline_seconds: int = Field(default=90, gt=0)
+    database_url: SecretStr | None = None
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env", env_file_encoding="utf-8"
